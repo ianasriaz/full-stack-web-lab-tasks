@@ -14,6 +14,7 @@ Single source of truth for what this project is allowed to use.
 | Desktop/mobile host | **.NET MAUI Blazor Hybrid** | Windows (follow-up) |
 | API docs | **Swashbuckle.AspNetCore 10.3.0** | Swagger UI at `/swagger` |
 | EF tooling | **dotnet-ef 10.0.13** | Global tool |
+| Authentication | **JWT Bearer (`Microsoft.AspNetCore.Authentication.JwtBearer 10.0.0`, `System.IdentityModel.Tokens.Jwt 8.14.0`)** | Stateless HMAC-SHA256 tokens, PBKDF2-SHA256 password hashing (ADR-0004) |
 
 ## Packages per project
 
@@ -21,8 +22,8 @@ Single source of truth for what this project is allowed to use.
 |---------|----------|
 | `Domain` | _(none)_ |
 | `Application` | _(none)_ |
-| `Infrastructure` | `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design` |
-| `Ecommerce.Api` | `Swashbuckle.AspNetCore`, `Microsoft.EntityFrameworkCore.Design` (for `dotnet ef`) |
+| `Infrastructure` | `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design`, `System.IdentityModel.Tokens.Jwt` |
+| `Ecommerce.Api` | `Swashbuckle.AspNetCore`, `Microsoft.EntityFrameworkCore.Design` (for `dotnet ef`), `Microsoft.AspNetCore.Authentication.JwtBearer` |
 | `Presentation.Shared` | `Microsoft.AspNetCore.Components.Web` |
 | `Presentation.Web` | _(framework only)_ |
 
