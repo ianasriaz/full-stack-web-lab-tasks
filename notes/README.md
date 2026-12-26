@@ -10,6 +10,7 @@ viva prep, implementation logs, the story of how the app was built — lives her
 |-----|-------------------|-------|
 | Lab 05 | [`../Lab05-EFCore-Database/`](../Lab05-EFCore-Database/) | [`Lab05/`](./Lab05/) — README, IMPLEMENTATION, VIVA |
 | Lab 07 | [`../Lab07-JWT-Authentication/`](../Lab07-JWT-Authentication/) | [`Lab07/`](./Lab07/) — README, IMPLEMENTATION, VIVA |
+| Lab 09 | [`../Lab09-Automated-Testing/`](../Lab09-Automated-Testing/) | [`Lab09/`](./Lab09/) — README, IMPLEMENTATION, VIVA, screenshots, report |
 
 ## Contents of `notes/Lab05/`
 

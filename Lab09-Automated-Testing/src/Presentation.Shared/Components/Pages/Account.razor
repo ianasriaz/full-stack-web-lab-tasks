@@ -1,0 +1,200 @@
+@page "/account"
+@using Ecommerce.Application.Abstractions
+@using Ecommerce.Application.Dtos
+@inject IAuthApiClient AuthApi
+@inject ITokenStore TokenStore
+@implements IDisposable
+
+<PageTitle>Account</PageTitle>
+
+<h1>Account</h1>
+
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <div id="account-error" class="alert alert-danger" role="alert">@error</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <div id="account-message" class="alert alert-success" role="alert">@message</div>
+}
+
+@if (TokenStore.IsAuthenticated && TokenStore.CurrentSession is { } session)
+{
+    <div id="signed-in-card" class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Signed In</h5>
+            <p class="mb-1"><strong>Name:</strong> <span id="session-name">@session.FullName</span></p>
+            <p class="mb-1"><strong>Email:</strong> <span id="session-email">@session.Email</span></p>
+            <p class="mb-1"><strong>Role:</strong> <span id="session-role" class="badge bg-primary">@session.Role</span></p>
+            <p class="mb-3"><strong>Expires (UTC):</strong> @session.ExpiresAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</p>
+
+            <div class="d-flex gap-2 mb-3">
+                <button id="verify-profile-btn" class="btn btn-outline-primary" disabled="@busy" @onclick="VerifyProfileAsync">
+                    Verify Session (/api/auth/me)
+                </button>
+                <button id="sign-out-btn" class="btn btn-outline-danger" disabled="@busy" @onclick="SignOut">
+                    Sign Out
+                </button>
+            </div>
+
+            @if (verifiedProfile is not null)
+            {
+                <div id="verified-profile-alert" class="alert alert-info mb-3">
+                    Server confirmed user #@verifiedProfile.Id (@verifiedProfile.Email, role: @verifiedProfile.Role).
+                </div>
+            }
+
+            <details id="jwt-token-details">
+                <summary>View JWT Bearer Token</summary>
+                <pre id="jwt-token-value" class="mt-2 p-2 bg-light border rounded text-break">@session.Token</pre>
+            </details>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Sign In</h5>
+                    <div class="mb-3">
+                        <label class="form-label" for="login-email">Email</label>
+                        <input id="login-email" class="form-control" type="email" @bind="loginEmail" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="login-password">Password</label>
+                        <input id="login-password" class="form-control" type="password" @bind="loginPassword" />
+                    </div>
+                    <button id="login-btn" class="btn btn-primary" disabled="@busy" @onclick="LoginAsync">Sign In</button>
+                    <p class="text-muted small mt-3 mb-0">
+                        Seeded admin for testing: <code>admin@ecommerce.local</code> / <code>Admin123!</code>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Register Customer</h5>
+                    <div class="mb-3">
+                        <label class="form-label" for="register-name">Full Name</label>
+                        <input id="register-name" class="form-control" @bind="registerName" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="register-email">Email</label>
+                        <input id="register-email" class="form-control" type="email" @bind="registerEmail" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="register-password">Password</label>
+                        <input id="register-password" class="form-control" type="password" @bind="registerPassword" />
+                    </div>
+                    <button id="register-btn" class="btn btn-success" disabled="@busy" @onclick="RegisterAsync">Create Account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string loginEmail = string.Empty;
+    private string loginPassword = string.Empty;
+    private string registerName = string.Empty;
+    private string registerEmail = string.Empty;
+    private string registerPassword = string.Empty;
+    private UserProfileDto? verifiedProfile;
+    private bool busy;
+    private string? error;
+    private string? message;
+
+    protected override void OnInitialized()
+    {
+        TokenStore.Changed += OnSessionChanged;
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task LoginAsync()
+    {
+        busy = true;
+        error = null;
+        message = null;
+        verifiedProfile = null;
+
+        try
+        {
+            await AuthApi.LoginAsync(new LoginRequest(loginEmail, loginPassword));
+            loginPassword = string.Empty;
+            message = "Signed in successfully.";
+        }
+        catch (Exception exception)
+        {
+            error = exception.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task RegisterAsync()
+    {
+        busy = true;
+        error = null;
+        message = null;
+        verifiedProfile = null;
+
+        try
+        {
+            await AuthApi.RegisterAsync(new RegisterRequest(registerName, registerEmail, registerPassword));
+            registerPassword = string.Empty;
+            message = "Account created and signed in.";
+        }
+        catch (Exception exception)
+        {
+            error = exception.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task VerifyProfileAsync()
+    {
+        busy = true;
+        error = null;
+
+        try
+        {
+            verifiedProfile = await AuthApi.GetCurrentUserAsync();
+            if (verifiedProfile is null)
+            {
+                error = "Token could not be verified by the API.";
+            }
+        }
+        catch (Exception exception)
+        {
+            error = exception.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void SignOut()
+    {
+        verifiedProfile = null;
+        error = null;
+        message = "Signed out.";
+        TokenStore.Clear();
+    }
+
+    public void Dispose()
+    {
+        TokenStore.Changed -= OnSessionChanged;
+    }
+}
